@@ -116,6 +116,7 @@ input:focus {
 
 .full-btn {
     width: 100%;
+    margin: 4px;
 }
 
 .primary-btn {

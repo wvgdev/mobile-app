@@ -1,164 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App de flashcards</title>
+    <title>Ablang</title>
     <link rel="stylesheet" href="style.css">
+    <link id="meu-icone" rel="icon" type="image/x-icon" href="img/globopag.png">
 </head>
 
 <body>
     <div id="login-view" class="view active">
-            <h1>Ablang</h1>
-            
-            <div class="auth-form">
-                <input type="text" id="input-login-user" placeholder="E-mail ou Apelido"> 
-                <input type="password" id="input-login-password" placeholder="Senha">
-                <p id="login-error-msg" style="display: none;"></p>
-                
-                <div class="auth-buttons">
-                    <button id="btn-login-enter">Entrar</button>
-                    <button id="btn-login-register">Cadastre-se</button>
-                    <button id="btn-login-forgot" class="text-btn">Esqueceu a senha?</button>
+        <div class="screen-card">
+            <div class="brand">
+                <img src="img/globo.jpeg" alt="Ablang" class="brand-logo" />
+                <div>
+                    <h1>Ablang</h1>
+                    <p class="subtitle">Entre no seu estudo de idiomas.</p>
                 </div>
             </div>
-        </div>
-        <div id="register-view" class="view">
-            <h2>Cadastro</h2>
-            
-            <div class="auth-form">
-                <input type="email" id="input-reg-email" placeholder="E-mail">
-                <input type="text" id="input-reg-nickname" placeholder="Apelido">
-                <input type="text" id="input-reg-name" placeholder="Nome">
-                <input type="password" id="input-reg-password" placeholder="Senha (6 a 12 caracteres)">
-                <input type="password" id="input-reg-confirm" placeholder="Confirmação de senha">
-                <input type="text" id="input-reg-keyword" placeholder="Palavra-chave para recuperação">
-                
-                <div class="auth-buttons">
-                    <button id="btn-reg-submit">Concluir</button>
-                    <button id="btn-reg-cancel" class="text-btn">Cancelar</button>
-                </div>
-            </div>
-        </div>
-        <div id="forgot-view" class="view">
-            <h2>Recuperar Senha</h2>
-            <div class="auth-form">
-                <input type="text" id="input-forgot-user" placeholder="E-mail ou Apelido">
-                <input type="text" id="input-forgot-keyword" placeholder="Palavra-chave">
-                <input type="password" id="input-forgot-new-password" placeholder="Nova Senha">
-                <p id="forgot-error-msg" style="display: none;"></p>
-                <div class="auth-buttons">
-                    <button id="btn-forgot-submit">Redefinir</button>
-                    <button id="btn-forgot-cancel" class="text-btn">Cancelar</button>
-                </div>
-            </div>
-        </div>
 
-        <div id="user-profile-view" class="view">
-            <h2>Minha Conta</h2>
-            <div id="profile-info">
-                <p id="profile-name-display"></p>
-                <p id="profile-email-display"></p>
-            </div>
-            
-            <div class="auth-form" style="margin-top: 2rem;">
-                <h3>Trocar Senha</h3>
-                <input type="password" id="input-profile-current-password" placeholder="Senha Atual">
-                <input type="password" id="input-profile-new-password" placeholder="Nova Senha (6 a 12 caracteres)">
-                <button id="btn-profile-change-password">Alterar Senha</button>
-            </div>
-            
-            <div class="auth-buttons" style="margin-top: 2rem;">
-                <button id="btn-profile-logout">Sair</button>
-                <button id="btn-profile-close" class="text-btn">Voltar aos Cards</button>
-            </div>
+            <input id="login-identifier" type="text" placeholder="E-mail ou Apelido" />
+            <input id="login-password" type="password" placeholder="Senha" />
+            <p id="login-error" class="message error"></p>
+
+            <button id="btn-login" class="primary-btn full-btn">Entrar</button>
+            <button id="btn-show-register" class="secondary-btn full-btn">Criar conta</button>
         </div>
-    <div id="app">  
-        <div id="gallery-view" class="view">
-            <header style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
-                <button id="btn-language-selector" class="text-btn">🌐 Idioma: <span id="current-language-display">EN</span></button>
-                <button id="btn-user-profile" class="text-btn">👤 Conta</button>
+    </div>
+
+    <div id="register-view" class="view">
+        <div class="screen-card">
+            <div class="brand-center">
+                <h1>Cadastro</h1>
+            </div>
+
+            <input id="register-name" type="text" placeholder="Nome" />
+            <input id="register-email" type="email" placeholder="E-mail" />
+            <input id="register-nickname" type="text" placeholder="Apelido" />
+            <input id="register-password" type="password" placeholder="Senha (6 a 12 caracteres)" />
+            <input id="register-confirm" type="password" placeholder="Repetir senha" />
+            <p id="register-error" class="message error"></p>
+
+            <button id="btn-register" class="primary-btn full-btn">Cadastrar</button>
+            <button id="btn-back-login" class="text-btn full-btn">Voltar ao login</button>
+        </div>
+    </div>
+
+    <div id="main-view" class="view">
+        <div class="app-shell">
+            <header class="app-header">
+                <button id="btn-show-card-list" class="icon-btn" aria-label="Ver lista de cards">
+                    <img src="img/lista.jpeg" alt="Lista" class="icon-list" />
+                </button>
+
+                <div class="app-title">Ablang</div>
+
+                <button id="btn-avatar" class="avatar-btn" aria-label="Perfil">
+                    <span class="avatar" id="avatar-initials">AB</span>
+                </button>
             </header>
 
-            <div id="card-list-container">
-                <div class="card-row header-row" style="display: grid; grid-template-columns: repeat(5, 1fr); font-weight: bold; border-bottom: 2px solid #ccc; padding-bottom: 0.5rem; margin-bottom: 1rem;">
-                    <div>Palavra</div>
-                    <div>Significado</div>
-                    <div>Tradução</div>
-                    <div>Sigla</div>
-                    <div>Ação</div>
-                </div>
-                
-                <div id="card-list-body">
-                </div>
-            </div>
+            <section class="language-row">
+                <div class="language-card" id="current-language">Japonês</div>
+                <button id="btn-switch-language" class="circle-action" aria-label="Trocar idioma">⇆</button>
+                <button id="btn-open-add-card" class="add-card-action" aria-label="Adicionar novo card">+</button>
+            </section>
 
-            <button id="btn-add-card" style="margin-top: 2rem;">Adicionar Card ➕</button>
-
-            <div id="modal-languages" class="modal" style="display: none; border: 1px solid #000; padding: 1rem; margin-top: 1rem;">
-                <h3>Idiomas</h3>
-                <div style="margin-bottom: 1rem;">
-                    <button id="btn-close-lang-modal">❌ Fechar</button>
-                    <button id="btn-edit-lang-mode">✏️ Editar</button>
-                </div>
-                <ul id="language-list"></ul>
-                <button id="btn-show-add-lang">Adicionar Novo Idioma</button>
-            </div>
-
-            <div id="modal-add-language" class="modal" style="display: none; border: 1px solid #000; padding: 1rem; margin-top: 1rem;">
-                <h3>Novo Idioma</h3>
-                <div class="auth-form">
-                    <input type="text" id="input-lang-name" placeholder="Nome da língua">
-                    <input type="text" id="input-lang-acronym" placeholder="Sigla">
-                    <div class="auth-buttons">
-                        <button id="btn-save-language">Concluir</button>
-                        <button id="btn-cancel-language" class="text-btn">Cancelar</button>
+            <main class="card-panel">
+                <div id="flashcard" class="flashcard" aria-label="Card de estudo">
+                    <div class="card-inner">
+                        <div class="card-face card-front">
+                            <p class="card-word" id="card-word">こんにちは</p>
+                            <p class="card-hint">Toque para virar</p>
+                        </div>
+                        <div class="card-face card-back">
+                            <p class="card-meaning" id="card-meaning">Saudação comum</p>
+                            <p class="card-translation" id="card-translation">Olá</p>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </main>
 
-            <div id="modal-add-card" class="modal" style="display: none; border: 1px solid #000; padding: 1rem; margin-top: 1rem;">
-                <h3>Adicionar Card</h3>
-                <div class="auth-form">
-                    <input type="text" id="input-card-word" placeholder="Palavra/frase curta">
-                    <input type="text" id="input-card-meaning" placeholder="Significado">
-                    <input type="text" id="input-card-translation" placeholder="Tradução para o português">
-                    <div class="auth-buttons">
-                        <button id="btn-save-card">Concluir</button>
-                        <button id="btn-cancel-card" class="text-btn">Cancelar</button>
-                    </div>
-                </div>
-            </div>
+            <nav class="card-actions">
+                <button id="btn-prev" class="nav-btn" aria-label="Card anterior">←</button>
+                <button id="btn-random" class="random-btn" aria-label="Card aleatório">⟲</button>
+                <button id="btn-next" class="nav-btn" aria-label="Próximo card">→</button>
+            </nav>
         </div>
+    </div>
 
-        <div id="creator-view" class="view">
-            <button id="btn-cancel" class="text-btn">← Cancelar</button>
-            <div class="scene">
-                <div class="flashcard" id="creator-card">
-                    <div class="card-face front">
-                        <textarea id="input-front" placeholder="Digite sua pergunta"></textarea>
-                        <button id="btn-confirm-front" class="primary-btn">Confirmar</button>
-                    </div>
-                    <div class="card-face back">
-                        <textarea id="input-back" placeholder="Digite sua resposta"></textarea>
-                        <button id="btn-save-card" class="primary-btn">Salvar</button>
-                    </div>
-                </div>
+    <div id="card-list-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Seus cards</h2>
+                <button id="btn-close-card-list" class="close-btn">×</button>
             </div>
+            <div id="card-list" class="card-list"></div>
         </div>
+    </div>
 
-        <div id="detail-view" class="view">
-            <button id="btn-close-detail" class="text-btn">← Voltar</button>
-            <div class="scene">
-                <div class="flashcard clickable" id="detail-card">
-                    <div class="card-face front"><p id="detail-front-text"></p></div>
-                    <div class="card-face back"><p id="detail-back-text"></p></div>
-                </div>
+    <div id="add-card-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="add-card-title">Adicionar card</h2>
+                <button id="btn-close-add-card" class="close-btn">×</button>
             </div>
-            <p style="text-align: center; color: #666; margin-top: 1rem;">Clique para girar</p>
+            <input id="new-card-word" type="text" placeholder="Palavra/frase" />
+            <input id="new-card-meaning" type="text" placeholder="Significado" />
+            <input id="new-card-translation" type="text" placeholder="Tradução" />
+            <p id="add-card-error" class="message error"></p>
+            <button id="btn-save-card" class="primary-btn full-btn">Salvar</button>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Perfil</h2>
+                <button id="btn-close-profile" class="close-btn">×</button>
+            </div>
+            <div class="profile-details">
+                <p class="profile-item"><strong>Nome</strong><span id="profile-name"></span></p>
+                <p class="profile-item"><strong>E-mail</strong><span id="profile-email"></span></p>
+            </div>
+            <button id="btn-toggle-password" class="secondary-btn full-btn">Trocar senha</button>
+            <div id="password-section" class="password-section hidden">
+                <input id="profile-current-password" type="password" placeholder="Senha atual" />
+                <input id="profile-new-password" type="password" placeholder="Nova senha" />
+                <input id="profile-confirm-password" type="password" placeholder="Repetir nova senha" />
+                <p id="profile-error" class="message error"></p>
+                <button id="btn-save-password" class="primary-btn full-btn">Salvar nova senha</button>
+            </div>
+            <button id="btn-logout" class="text-btn full-btn">Sair</button>
         </div>
     </div>
 
     <script src="script.js"></script>
 </body>
+
 </html>

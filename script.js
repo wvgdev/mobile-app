@@ -1,202 +1,238 @@
-let users = [];
-let currentUser = null;
-let failedLoginAttempts = 0;
-let loginBlockedUntil = null;
+﻿let users = [
+    {
+        id: 'user_demo',
+        email: 'demo@example.com',
+        nickname: 'demo',
+        name: 'Aluno',
+        password: 'demo123',
+        keyword: 'demo'
+    }
+];
 
 let languages = [
-    { id: 'lang_default', name: 'Inglês', acronym: 'EN', isPublic: true }
+    { id: 'lang_jp', name: 'Japonês', acronym: 'JP' },
+    { id: 'lang_en', name: 'Inglês', acronym: 'EN' },
+    { id: 'lang_es', name: 'Espanhol', acronym: 'ES' }
 ];
-let currentLanguageId = 'lang_default'; 
 
 let cards = [
-    {
-        id: 'card_default',
-        languageId: 'lang_default',
-        word: 'Hello',
-        meaning: 'A greeting or expression of goodwill',
-        translation: 'Olá'
-    }
+    { id: 'card_1', languageId: 'lang_jp', word: 'こんにちは', meaning: 'Saudação comum', translation: 'Olá' },
+    { id: 'card_2', languageId: 'lang_jp', word: 'さようなら', meaning: 'Despedida', translation: 'Tchau' },
+    { id: 'card_3', languageId: 'lang_en', word: 'Hello', meaning: 'Saudação em inglês', translation: 'Olá' },
+    { id: 'card_4', languageId: 'lang_es', word: 'Hola', meaning: 'Saudação em espanhol', translation: 'Olá' }
 ];
 
-const galleryView = document.getElementById('gallery-view');
-const creatorView = document.getElementById('creator-view');
-const detailView = document.getElementById('detail-view');
+let currentUser = null;
+let currentLanguageId = 'lang_jp';
+let currentIndex = 0;
+let isFlipped = false;
+let editingCardId = null;
 
-const mainGrid = document.getElementById('main-grid');
-const galleryTitle = document.getElementById('gallery-title');
+const views = {
+    login: document.getElementById('login-view'),
+    register: document.getElementById('register-view'),
+    main: document.getElementById('main-view')
+};
 
-const creatorCard = document.getElementById('creator-card');
-const detailCard = document.getElementById('detail-card');
+const loginError = document.getElementById('login-error');
+const registerError = document.getElementById('register-error');
+const addCardError = document.getElementById('add-card-error');
 
-const loginView = document.getElementById('login-view');
-const registerView = document.getElementById('register-view');
-const forgotView = document.getElementById('forgot-view');
-const userProfileView = document.getElementById('user-profile-view');
+const currentLanguageLabel = document.getElementById('current-language');
+const cardWord = document.getElementById('card-word');
+const cardMeaning = document.getElementById('card-meaning');
+const cardTranslation = document.getElementById('card-translation');
+const flashcard = document.getElementById('flashcard');
+const cardListModal = document.getElementById('card-list-modal');
+const addCardModal = document.getElementById('add-card-modal');
+const cardList = document.getElementById('card-list');
 
-const btnLanguageSelector = document.getElementById('btn-language-selector');
-const currentLanguageDisplay = document.getElementById('current-language-display');
-const btnUserProfile = document.getElementById('btn-user-profile');
-const cardListBody = document.getElementById('card-list-body');
+const loginIdentifier = document.getElementById('login-identifier');
+const loginPassword = document.getElementById('login-password');
+const registerName = document.getElementById('register-name');
+const registerEmail = document.getElementById('register-email');
+const registerNickname = document.getElementById('register-nickname');
+const registerPassword = document.getElementById('register-password');
+const registerConfirm = document.getElementById('register-confirm');
+const newCardWord = document.getElementById('new-card-word');
+const newCardMeaning = document.getElementById('new-card-meaning');
+const newCardTranslation = document.getElementById('new-card-translation');
 
-const modalLanguages = document.getElementById('modal-languages');
-const modalAddLanguage = document.getElementById('modal-add-language');
-const modalAddCard = document.getElementById('modal-add-card');
+const btnLogin = document.getElementById('btn-login');
+const btnShowRegister = document.getElementById('btn-show-register');
+const btnRegister = document.getElementById('btn-register');
+const btnBackLogin = document.getElementById('btn-back-login');
+const btnShowCardList = document.getElementById('btn-show-card-list');
+const btnCloseCardList = document.getElementById('btn-close-card-list');
+const btnSwitchLanguage = document.getElementById('btn-switch-language');
+const btnOpenAddCard = document.getElementById('btn-open-add-card');
+const btnCloseAddCard = document.getElementById('btn-close-add-card');
+const btnSaveCard = document.getElementById('btn-save-card');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const btnRandom = document.getElementById('btn-random');
+const btnAvatar = document.getElementById('btn-avatar');
+const addCardTitle = document.getElementById('add-card-title');
+const avatarInitials = document.getElementById('avatar-initials');
+const profileModal = document.getElementById('profile-modal');
+const btnCloseProfile = document.getElementById('btn-close-profile');
+const profileName = document.getElementById('profile-name');
+const profileEmail = document.getElementById('profile-email');
+const btnTogglePassword = document.getElementById('btn-toggle-password');
+const passwordSection = document.getElementById('password-section');
+const profileCurrentPassword = document.getElementById('profile-current-password');
+const profileNewPassword = document.getElementById('profile-new-password');
+const profileConfirmPassword = document.getElementById('profile-confirm-password');
+const profileError = document.getElementById('profile-error');
+const btnSavePassword = document.getElementById('btn-save-password');
+const btnLogout = document.getElementById('btn-logout');
 
-const languageList = document.getElementById('language-list');
+btnLogin.addEventListener('click', login);
+btnShowRegister.addEventListener('click', () => showView('register'));
+btnBackLogin.addEventListener('click', () => showView('login'));
+btnRegister.addEventListener('click', register);
+btnShowCardList.addEventListener('click', openCardList);
+btnCloseCardList.addEventListener('click', closeCardList);
+btnSwitchLanguage.addEventListener('click', switchLanguage);
+btnOpenAddCard.addEventListener('click', () => openAddCard());
+btnCloseAddCard.addEventListener('click', closeAddCard);
+btnSaveCard.addEventListener('click', saveCard);
+btnPrev.addEventListener('click', showPreviousCard);
+btnNext.addEventListener('click', showNextCard);
+btnRandom.addEventListener('click', showRandomCard);
+btnAvatar.addEventListener('click', openProfileModal);
+btnCloseProfile.addEventListener('click', closeProfileModal);
+btnTogglePassword.addEventListener('click', togglePasswordSection);
+btnSavePassword.addEventListener('click', saveNewPassword);
+btnLogout.addEventListener('click', logout);
+flashcard.addEventListener('click', toggleFlip);
 
-document.getElementById('btn-user-profile').addEventListener('click', showUserProfile);
-
-function hideAllViews() {
-    loginView.classList.remove('active');
-    registerView.classList.remove('active');
-    forgotView.classList.remove('active');
-    userProfileView.classList.remove('active');
-    galleryView.classList.remove('active');
-    creatorView.classList.remove('active');
-    detailView.classList.remove('active');
+function showView(viewName) {
+    Object.values(views).forEach(view => view.classList.remove('active'));
+    views[viewName].classList.add('active');
+    if (viewName === 'main') {
+        updateAvatarInitials();
+        renderMain();
+        renderCardList();
+    }
 }
 
-function showLogin() {
-    hideAllViews();
-    loginView.classList.add('active');
+function openProfileModal() {
+    if (!currentUser) return;
+    profileName.textContent = currentUser.name;
+    profileEmail.textContent = currentUser.email;
+    profileError.textContent = '';
+    profileCurrentPassword.value = '';
+    profileNewPassword.value = '';
+    profileConfirmPassword.value = '';
+    passwordSection.classList.add('hidden');
+    profileModal.classList.remove('hidden');
 }
 
-function showRegister() {
-    hideAllViews();
-    registerView.classList.add('active');
+function closeProfileModal() {
+    profileModal.classList.add('hidden');
 }
 
-function showForgot() {
-    hideAllViews();
-    forgotView.classList.add('active');
+function togglePasswordSection() {
+    passwordSection.classList.toggle('hidden');
+    profileError.textContent = '';
 }
 
-function showUserProfile() {
-    hideAllViews();
-    document.getElementById('profile-name-display').innerText = `Nome: ${currentUser.name}`;
-    document.getElementById('profile-email-display').innerText = `E-mail: ${currentUser.email}`;
-    userProfileView.classList.add('active');
-}
+function saveNewPassword() {
+    profileError.textContent = '';
+    const currentPassword = profileCurrentPassword.value;
+    const newPassword = profileNewPassword.value;
+    const confirmPassword = profileConfirmPassword.value;
 
-document.getElementById('btn-login-register').addEventListener('click', showRegister);
-document.getElementById('btn-reg-cancel').addEventListener('click', showLogin);
-document.getElementById('btn-login-forgot').addEventListener('click', showForgot);
-document.getElementById('btn-forgot-cancel').addEventListener('click', showLogin);
-document.getElementById('btn-profile-close').addEventListener('click', showGallery);
-
-document.getElementById('btn-forgot-submit').addEventListener('click', () => {
-    const userIdentifier = document.getElementById('input-forgot-user').value.trim();
-    const keyword = document.getElementById('input-forgot-keyword').value.trim();
-    const newPassword = document.getElementById('input-forgot-new-password').value;
-    const errorMsg = document.getElementById('forgot-error-msg');
-
-    errorMsg.style.display = 'none';
-
-    const user = users.find(u => u.email === userIdentifier || u.nickname === userIdentifier);
-
-    if (!user || user.keyword !== keyword) {
-        errorMsg.innerText = "Usuário ou palavra-chave incorretos.";
-        errorMsg.style.display = 'block';
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        profileError.textContent = 'Preencha todos os campos de senha.';
         return;
     }
-
-    if (!validatePassword(newPassword)) {
-        errorMsg.innerText = "A nova senha deve ter entre 6 e 12 caracteres.";
-        errorMsg.style.display = 'block';
-        return;
-    }
-
-    user.password = newPassword;
-    
-    document.getElementById('input-forgot-user').value = '';
-    document.getElementById('input-forgot-keyword').value = '';
-    document.getElementById('input-forgot-new-password').value = '';
-    
-    alert("Senha redefinida com sucesso!");
-    showLogin();
-});
-
-document.getElementById('btn-profile-change-password').addEventListener('click', () => {
-    const currentPassword = document.getElementById('input-profile-current-password').value;
-    const newPassword = document.getElementById('input-profile-new-password').value;
-
     if (currentPassword !== currentUser.password) {
-        alert("Senha atual incorreta.");
+        profileError.textContent = 'Senha atual incorreta.';
         return;
     }
-
-    if (!validatePassword(newPassword)) {
-        alert("A nova senha deve ter entre 6 e 12 caracteres alfanuméricos.");
+    if (newPassword.length < 6 || newPassword.length > 12) {
+        profileError.textContent = 'Senha deve ter entre 6 e 12 caracteres.';
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        profileError.textContent = 'As senhas não coincidem.';
         return;
     }
 
     currentUser.password = newPassword;
-    alert("Senha alterada com sucesso!");
-    
-    document.getElementById('input-profile-current-password').value = '';
-    document.getElementById('input-profile-new-password').value = '';
-});
+    profileError.textContent = '';
+    alert('Senha alterada com sucesso!');
+    profileCurrentPassword.value = '';
+    profileNewPassword.value = '';
+    profileConfirmPassword.value = '';
+    passwordSection.classList.add('hidden');
+}
 
-document.getElementById('btn-profile-logout').addEventListener('click', () => {
+function logout() {
     currentUser = null;
-    currentLanguageId = 'lang_default';
-    showLogin();
-});
-
-function validatePassword(password) {
-    const regex = /^[a-zA-Z0-9]{6,12}$/;
-    return regex.test(password);
+    showView('login');
 }
 
-function validateUserField(userStr) {
-    const hasNoSpaces = !/\s/.test(userStr);
-    const isEmail = userStr.includes('@');
-    const isAlphaNumeric = /^[a-zA-Z0-9]+$/.test(userStr);
-    return hasNoSpaces && (isEmail || isAlphaNumeric);
+function updateAvatarInitials() {
+    if (!currentUser) {
+        avatarInitials.textContent = 'AB';
+        return;
+    }
+    const names = currentUser.name.trim().split(' ');
+    const initials = names.length > 1 ? `${names[0][0]}${names[names.length - 1][0]}` : names[0][0];
+    avatarInitials.textContent = initials.toUpperCase();
 }
 
-document.getElementById('btn-reg-submit').addEventListener('click', () => {
-    const email = document.getElementById('input-reg-email').value.trim();
-    const nickname = document.getElementById('input-reg-nickname').value.trim();
-    const name = document.getElementById('input-reg-name').value.trim();
-    const password = document.getElementById('input-reg-password').value;
-    const confirm = document.getElementById('input-reg-confirm').value;
-    const keyword = document.getElementById('input-reg-keyword').value.trim();
+function login() {
+    loginError.textContent = '';
+    const identifier = loginIdentifier.value.trim();
+    const password = loginPassword.value;
 
-    if (!email || !nickname || !name || !password || !confirm || !keyword) {
-        alert("Preencha todos os campos.");
+    if (!identifier || !password) {
+        loginError.textContent = 'Preencha usuário e senha.';
         return;
     }
 
+    const user = users.find(u => u.email === identifier || u.nickname === identifier);
+    if (!user || user.password !== password) {
+        loginError.textContent = 'Usuário ou senha incorretos.';
+        return;
+    }
+
+    currentUser = user;
+    loginIdentifier.value = '';
+    loginPassword.value = '';
+    showView('main');
+}
+
+function register() {
+    registerError.textContent = '';
+    const name = registerName.value.trim();
+    const email = registerEmail.value.trim();
+    const nickname = registerNickname.value.trim();
+    const password = registerPassword.value;
+    const confirm = registerConfirm.value;
+
+    if (!name || !email || !nickname || !password || !confirm) {
+        registerError.textContent = 'Preencha todos os campos.';
+        return;
+    }
     if (!email.includes('@')) {
-        alert("E-mail inválido.");
+        registerError.textContent = 'E-mail inválido.';
         return;
     }
-
-    if (!validateUserField(nickname) || nickname.includes('@')) {
-        alert("Apelido deve ser alfanumérico e sem espaços.");
+    if (password.length < 6 || password.length > 12) {
+        registerError.textContent = 'Senha deve ter entre 6 e 12 caracteres.';
         return;
     }
-
-    if (!validatePassword(password)) {
-        alert("A senha deve ter entre 6 e 12 caracteres alfanuméricos.");
-        return;
-    }
-
     if (password !== confirm) {
-        alert("As senhas não coincidem.");
+        registerError.textContent = 'As senhas não coincidem.';
         return;
     }
-
-    const emailExists = users.some(u => u.email === email);
-    if (emailExists) {
-        alert("E-mail já cadastrado. Tente logar ou utilize outro e-mail.");
-        return;
-    }
-
-    const nicknameExists = users.some(u => u.nickname === nickname);
-    if (nicknameExists) {
-        alert("Apelido já em uso. Utilize outro apelido.");
+    if (users.some(u => u.email === email || u.nickname === nickname)) {
+        registerError.textContent = 'E-mail ou apelido já em uso.';
         return;
     }
 
@@ -206,66 +242,211 @@ document.getElementById('btn-reg-submit').addEventListener('click', () => {
         nickname,
         name,
         password,
-        keyword
+        keyword: ''
     });
 
-    alert("Cadastro concluído com sucesso!");
-    showLogin();
-});
+    alert('Cadastro concluído com sucesso! Agora faça login.');
+    registerName.value = '';
+    registerEmail.value = '';
+    registerNickname.value = '';
+    registerPassword.value = '';
+    registerConfirm.value = '';
+    showView('login');
+}
 
-function handleFailedLogin(errorElement) {
-    failedLoginAttempts++;
-    if (failedLoginAttempts >= 3) {
-        loginBlockedUntil = Date.now() + 3600000;
-        errorElement.innerText = "Múltiplas tentativas falhas. Acesso bloqueado por 1 hora.";
+function renderMain() {
+    const language = languages.find(lang => lang.id === currentLanguageId);
+    currentLanguageLabel.textContent = language.name;
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    isFlipped = false;
+    flashcard.classList.remove('flipped');
+
+    if (languageCards.length === 0) {
+        cardWord.textContent = 'Nenhum card ainda';
+        cardMeaning.textContent = 'Adicione um novo item.';
+        cardTranslation.textContent = '';
+        return;
+    }
+    if (currentIndex >= languageCards.length) {
+        currentIndex = 0;
+    }
+    const card = languageCards[currentIndex];
+    cardWord.textContent = card.word;
+    cardMeaning.textContent = card.meaning || 'Sem significado cadastrado';
+    cardTranslation.textContent = card.translation;
+}
+
+function toggleFlip() {
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    if (!languageCards.length) return;
+    isFlipped = !isFlipped;
+    flashcard.classList.toggle('flipped', isFlipped);
+}
+
+function switchLanguage() {
+    const index = languages.findIndex(lang => lang.id === currentLanguageId);
+    currentLanguageId = languages[(index + 1) % languages.length].id;
+    currentIndex = 0;
+    renderMain();
+    renderCardList();
+}
+
+function showPreviousCard() {
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    if (!languageCards.length) return;
+    currentIndex = (currentIndex - 1 + languageCards.length) % languageCards.length;
+    renderMain();
+}
+
+function showNextCard() {
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    if (!languageCards.length) return;
+    currentIndex = (currentIndex + 1) % languageCards.length;
+    renderMain();
+}
+
+function showRandomCard() {
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    if (!languageCards.length) return;
+    currentIndex = Math.floor(Math.random() * languageCards.length);
+    renderMain();
+}
+
+function openCardList() {
+    cardListModal.classList.remove('hidden');
+    renderCardList();
+}
+
+function editCard(cardId) {
+    const card = cards.find(item => item.id === cardId);
+    if (!card) return;
+    openAddCard(cardId);
+    newCardWord.value = card.word;
+    newCardMeaning.value = card.meaning || '';
+    newCardTranslation.value = card.translation;
+}
+
+function deleteCard(cardId) {
+    cards = cards.filter(card => card.id !== cardId);
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    if (currentIndex >= languageCards.length) {
+        currentIndex = Math.max(0, languageCards.length - 1);
+    }
+    renderCardList();
+    renderMain();
+}
+
+function closeCardList() {
+    cardListModal.classList.add('hidden');
+}
+
+function renderCardList() {
+    cardList.innerHTML = '';
+    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    if (languageCards.length === 0) {
+        cardList.innerHTML = '<p class="card-list-item">Nenhum card neste idioma.</p>';
+        return;
+    }
+    languageCards.forEach(card => {
+        const item = document.createElement('div');
+        item.className = 'card-list-item';
+
+        const textBlock = document.createElement('div');
+        textBlock.innerHTML = `<span><strong>${card.word}</strong></span><span>${card.translation}</span>`;
+        textBlock.addEventListener('click', () => {
+            currentIndex = languageCards.indexOf(card);
+            renderMain();
+            closeCardList();
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'card-item-actions';
+
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'small-btn edit-btn';
+        editButton.textContent = 'Editar';
+        editButton.addEventListener('click', event => {
+            event.stopPropagation();
+            editCard(card.id);
+        });
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'small-btn delete-btn';
+        deleteButton.textContent = 'Excluir';
+        deleteButton.addEventListener('click', event => {
+            event.stopPropagation();
+            if (window.confirm('Deseja realmente excluir este card?')) {
+                deleteCard(card.id);
+            }
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+        item.appendChild(textBlock);
+        item.appendChild(actions);
+        cardList.appendChild(item);
+    });
+}
+
+function openAddCard(cardId = null) {
+    editingCardId = cardId;
+    addCardError.textContent = '';
+    if (cardId) {
+        const card = cards.find(item => item.id === cardId);
+        if (card) {
+            addCardTitle.textContent = 'Editar card';
+            btnSaveCard.textContent = 'Salvar alterações';
+            newCardWord.value = card.word;
+            newCardMeaning.value = card.meaning || '';
+            newCardTranslation.value = card.translation;
+        }
     } else {
-        errorElement.innerText = "Usuário/senha inválidos. Tente novamente";
+        addCardTitle.textContent = 'Adicionar card';
+        btnSaveCard.textContent = 'Salvar';
+        newCardWord.value = '';
+        newCardMeaning.value = '';
+        newCardTranslation.value = '';
     }
-    errorElement.style.display = 'block';
+    addCardModal.classList.remove('hidden');
 }
 
-document.getElementById('btn-login-enter').addEventListener('click', () => {
-    const loginErrorMsg = document.getElementById('login-error-msg');
-    loginErrorMsg.style.display = 'none';
-
-    if (loginBlockedUntil && Date.now() < loginBlockedUntil) {
-        const remaining = Math.ceil((loginBlockedUntil - Date.now()) / 60000);
-        loginErrorMsg.innerText = `Tentativas bloqueadas. Tente novamente em ${remaining} minutos.`;
-        loginErrorMsg.style.display = 'block';
-        return;
-    } else if (loginBlockedUntil && Date.now() >= loginBlockedUntil) {
-        loginBlockedUntil = null;
-        failedLoginAttempts = 0;
-    }
-
-    const userIdentifier = document.getElementById('input-login-user').value;
-    const passwordStr = document.getElementById('input-login-password').value;
-
-    if (!validateUserField(userIdentifier) || !validatePassword(passwordStr)) {
-        handleFailedLogin(loginErrorMsg);
-        return;
-    }
-
-    const user = users.find(u => u.email === userIdentifier || u.nickname === userIdentifier);
-
-    if (!user || user.password !== passwordStr) {
-        handleFailedLogin(loginErrorMsg);
-        return;
-    }
-
-    failedLoginAttempts = 0;
-    loginBlockedUntil = null;
-    currentUser = user;
-    
-    document.getElementById('input-login-user').value = '';
-    document.getElementById('input-login-password').value = '';
-    
-    showGallery(); 
-});
-
-function showGallery() {
-    hideAllViews();
-    galleryView.classList.add('active');
-    renderGallery();
+function closeAddCard() {
+    addCardModal.classList.add('hidden');
 }
 
+function saveCard() {
+    addCardError.textContent = '';
+    const word = newCardWord.value.trim();
+    const meaning = newCardMeaning.value.trim();
+    const translation = newCardTranslation.value.trim();
+    if (!word || !meaning || !translation) {
+        addCardError.textContent = 'Preencha palavra, significado e tradução.';
+        return;
+    }
+    if (editingCardId) {
+        const card = cards.find(item => item.id === editingCardId);
+        if (card) {
+            card.word = word;
+            card.meaning = meaning;
+            card.translation = translation;
+        }
+    } else {
+        cards.push({
+            id: 'card_' + Date.now(),
+            languageId: currentLanguageId,
+            word,
+            meaning,
+            translation
+        });
+    }
+    editingCardId = null;
+    addCardTitle.textContent = 'Adicionar card';
+    btnSaveCard.textContent = 'Salvar';
+    closeAddCard();
+    renderMain();
+    renderCardList();
+}
+
+showView('login');

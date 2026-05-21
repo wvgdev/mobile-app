@@ -1,11 +1,11 @@
 ﻿:root {
-    --bg-start: #d6f2ff;
-    --bg-end: #a5d9ff;
+    --bg-start: #a5d9ff;
+    --bg-end: #cae7fc;
     --surface: #ffffff;
     --surface-soft: #f7fbff;
     --text-color: #000000;
     --muted: #5f7f74;
-    --accent: #356bff;
+    --accent: #678ae9;
     --shadow: 0 24px 80px rgba(23, 63, 45, 0.12);
 }
 
@@ -30,6 +30,7 @@ body {
     width: min(440px, 100%);
     margin: auto;
     display: none;
+    background-color: transparent;
 }
 
 .view.active {
@@ -39,7 +40,7 @@ body {
 .screen-card,
 .app-shell,
 .modal-content {
-    background: rgba(255, 255, 255, 0.95);
+    background: #e5f5ee;
     border-radius: 32px;
     box-shadow: var(--shadow);
     padding: 1.6rem;
@@ -116,28 +117,27 @@ input:focus {
 
 .full-btn {
     width: 100%;
-    margin: 4px;
+    margin-bottom: 2px;
 }
 
 .primary-btn {
     background: var(--accent);
-    color: #fff;
+    color: #ffffff;
     border: none;
     border-radius: 18px;
     padding: 1rem;
     font-size: 1rem;
     font-weight: 700;
-    box-shadow: 0 18px 34px rgba(31, 110, 61, 0.24);
 }
 
 .secondary-btn,
 .text-btn {
-    background: #9b9b9b;
+    background: var(--accent);
     border: none;
     border-radius: 18px;
     padding: 1rem;
     font-size: 1rem;
-    color: #000000;
+    color: #ffffff;
 }
 
 .text-btn {

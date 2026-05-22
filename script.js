@@ -9,16 +9,20 @@
     }
 ];
 
+/*
 let languages = [
-    { id: 'lang_en', name: 'Inglês', acronym: 'EN' }
-];
+    { id: 1, name: 'Inglês', acronym: 'EN' }
+];*/
 
+let languages = []; 
+let cards = [];
+/*
 let cards = [
-    { id: 'card_1', languageId: 'lang_en', word: 'Hello', meaning: 'Saudação em inglês', translation: 'Olá' }
-];
+    { id: 'card_1', languageId: 1, word: 'Hello', meaning: 'Saudação em inglês', translation: 'Olá' }
+];*/
 
 let currentUser = null;
-let currentLanguageId = 'lang_en';
+let currentLanguageId = null;
 let currentIndex = 0;
 let isFlipped = false;
 let editingCardId = null;
@@ -124,8 +128,8 @@ function showView(viewName) {
     views[viewName].classList.add('active');
     if (viewName === 'main') {
         updateAvatarInitials();
-        renderMain();
-        renderCardList();
+        //renderMain();
+       // renderCardList();
     }
 }
 
@@ -158,18 +162,20 @@ function openForgotModal() {
     forgotStepReset.classList.add('hidden');
     forgotModal.classList.remove('hidden');
 }
+
 function openLanguageManager() {
     langError.textContent = '';
     langNewName.value = '';
     langNewAcronym.value = '';
-    renderLanguageList();
+    loadLanguagesFromDatabase();
+    // renderLanguageList();
     languageModal.classList.remove('hidden');
 }
 
 function closeLanguageManager() {
     languageModal.classList.add('hidden');
 }
-
+/*
 function renderLanguageList() {
     languageListEl.innerHTML = '';
     if (!languages.length) {
@@ -218,7 +224,7 @@ function renderLanguageList() {
         item.appendChild(actions);
         languageListEl.appendChild(item);
     });
-}
+}*/
 
 let _editingLangId = null;
 function startEditLanguage(langId) {
@@ -234,37 +240,120 @@ function addLanguage() {
     const name = langNewName.value.trim();
     const acronym = langNewAcronym.value.trim().toUpperCase();
     langError.textContent = '';
+    
     if (!name || !acronym) {
         langError.textContent = 'Preencha nome e sigla.';
         return;
     }
-    if (_editingLangId) {
-        const lang = languages.find(l => l.id === _editingLangId);
-        if (lang) {
-            lang.name = name;
-            lang.acronym = acronym;
-        }
+
+    const url = _editingLangId ? `http://localhost:3000/api/languages/${_editingLangId}` : 'http://localhost:3000/api/languages';
+    const method = _editingLangId ? 'PUT' : 'POST';
+
+    fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, acronym })
+    })
+    .then(res => {
+        if (!res.ok) throw new Error('Erro ao salvar no servidor');
+        return res.json();
+    })
+    .then(data => {
+        alert(_editingLangId ? 'Idioma atualizado com sucesso!' : 'Novo idioma salvo na AWS!');
+        
         _editingLangId = null;
-        langError.textContent = '';
         langNewName.value = '';
         langNewAcronym.value = '';
-        renderLanguageList();
-        return;
-    }
-    const id = 'lang_' + Date.now();
-    languages.push({ id, name, acronym });
-    langNewName.value = '';
-    langNewAcronym.value = '';
-    renderLanguageList();
+     
+        loadLanguagesFromDatabase(); 
+    })
+    .catch(err => {
+        console.error(err);
+        langError.textContent = 'Erro ao conectar ao banco de dados.';
+    });
 }
 
 function deleteLanguage(langId) {
-    languages = languages.filter(l => l.id !== langId);
-    if (currentLanguageId === langId) {
-        currentLanguageId = languages.length ? languages[0].id : null;
-    }
-    renderLanguageList();
-    renderMain();
+    fetch(`http://localhost:3000/api/languages/${langId}`, {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Erro ao deletar no servidor');
+        
+        alert('Idioma excluído com sucesso!');
+        
+        if (currentLanguageId === langId) {
+            currentLanguageId = null; 
+        }
+    
+        loadLanguagesFromDatabase();
+    })
+    .catch(err => console.error('Erro ao deletar idioma:', err));
+}
+
+function loadLanguagesFromDatabase() {
+    fetch('http://localhost:3000/api/languages')
+    .then(response => response.json())
+    .then(data => {
+        languages = data; 
+        const langListElement = document.getElementById('language-list');
+        if (langListElement) langListElement.innerHTML = '';
+
+        if (!currentLanguageId && data.length > 0) {
+            currentLanguageId = data[0].id;
+            document.getElementById('current-language').textContent = data[0].name;
+            renderMain();
+        }
+
+        data.forEach(lang => {
+            const item = document.createElement('div');
+            item.className = 'card-list-item';
+            
+        
+            const textBlock = document.createElement('div');
+            textBlock.innerHTML = `<strong>${lang.name}</strong> <span style="color:var(--muted);">${lang.acronym}</span>`;
+            textBlock.style.cursor = 'pointer'; 
+            textBlock.onclick = () => {
+                currentLanguageId = lang.id;
+                document.getElementById('current-language').textContent = lang.name;
+                alert(`Idioma alterado para ${lang.name}!`);
+                document.getElementById('language-modal').classList.add('hidden'); 
+                renderMain();
+            };
+
+           
+            const actions = document.createElement('div');
+            actions.className = 'card-item-actions';
+
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.className = 'small-btn edit-btn';
+            editButton.textContent = 'Editar';
+            editButton.onclick = (e) => {
+                e.stopPropagation(); 
+                startEditLanguage(lang.id);
+            };
+
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'small-btn delete-btn';
+            deleteButton.textContent = 'Excluir';
+            deleteButton.onclick = (e) => {
+                e.stopPropagation();
+                if (window.confirm('Deseja realmente excluir este idioma?')) {
+                    deleteLanguage(lang.id);
+                }
+            };
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+            item.appendChild(textBlock);
+            item.appendChild(actions);
+
+            if (langListElement) langListElement.appendChild(item);
+        });
+    })
+    .catch(err => console.error('Erro ao carregar idiomas:', err));
 }
 
 function closeForgotModal() {
@@ -389,6 +478,50 @@ function updateAvatarInitials() {
     avatarInitials.textContent = initials.toUpperCase();
 }
 
+function login(){ 
+    loginError.textContent = '';
+    const identifier = loginIdentifier.value.trim();
+    const password = loginPassword.value;
+
+    if (!identifier || !password) {
+        loginError.textContent = 'Preencha usuário e senha.';
+        return;
+    }
+
+    
+    fetch('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ identifier, password })
+    })
+    .then(response => {
+        if (!response.ok) {
+            
+            return response.json().then(err => { throw new Error(err.error) });
+        }
+        return response.json();
+    })
+    .then(data => {
+     
+        currentUser = data.user;
+        loginIdentifier.value = '';
+        loginPassword.value = '';
+        showView('main');
+
+        loadLanguagesFromDatabase();
+        loadCardsFromDatabase();
+    })
+    .catch(error => {
+        console.error('Erro no login:', error);
+        loginError.textContent = error.message || 'Erro ao conectar com o servidor.';
+    });
+
+}
+
+
+/*
 function login() {
     loginError.textContent = '';
     const identifier = loginIdentifier.value.trim();
@@ -409,7 +542,7 @@ function login() {
     loginIdentifier.value = '';
     loginPassword.value = '';
     showView('main');
-}
+}*/
 
 function register() {
     registerError.textContent = '';
@@ -440,14 +573,40 @@ function register() {
         return;
     }
 
-    users.push({
+    fetch('http://localhost:3000/api/usuarios', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name, email, nickname, password })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Erro no servidor');
+        return response.json();
+    })
+    .then(data => {
+        alert('Cadastro concluído! Realize o Login!');
+        registerName.value = '';
+        registerEmail.value = '';
+        registerNickname.value = '';
+        registerPassword.value = '';
+        registerConfirm.value = '';
+        showView('login');
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        registerError.textContent = 'Erro de conexão.';
+    });
+
+
+    /*users.push({
         id: 'user_' + Date.now(),
         email,
         nickname,
         name,
         password,
         keyword: ''
-    });
+    });*/
 
     alert('Cadastro concluído com sucesso! Agora faça login.');
     registerName.value = '';
@@ -481,7 +640,7 @@ function renderMain() {
 }
 
 function toggleFlip() {
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    const languageCards = cards.filter(card => card.language_id === currentLanguageId);
     if (!languageCards.length) return;
     isFlipped = !isFlipped;
     flashcard.classList.toggle('flipped', isFlipped);
@@ -493,25 +652,25 @@ function switchLanguage() {
     currentLanguageId = languages[(index + 1) % languages.length].id;
     currentIndex = 0;
     renderMain();
-    renderCardList();
+ //   renderCardList();
 }
 
 function showPreviousCard() {
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    const languageCards = cards.filter(card => card.language_id === currentLanguageId);
     if (!languageCards.length) return;
     currentIndex = (currentIndex - 1 + languageCards.length) % languageCards.length;
     renderMain();
 }
 
 function showNextCard() {
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    const languageCards = cards.filter(card => card.language_id === currentLanguageId);
     if (!languageCards.length) return;
     currentIndex = (currentIndex + 1) % languageCards.length;
     renderMain();
 }
 
 function showRandomCard() {
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    const languageCards = cards.filter(card => card.language_id === currentLanguageId);
     if (!languageCards.length) return;
     currentIndex = Math.floor(Math.random() * languageCards.length);
     renderMain();
@@ -519,32 +678,140 @@ function showRandomCard() {
 
 function openCardList() {
     cardListModal.classList.remove('hidden');
-    renderCardList();
+    loadCardsFromDatabase();
+    //renderCardList();
 }
 
 function editCard(cardId) {
     const card = cards.find(item => item.id === cardId);
     if (!card) return;
+    
     openAddCard(cardId);
+    
     newCardWord.value = card.word;
-    newCardMeaning.value = card.meaning || '';
-    newCardTranslation.value = card.translation;
+    newCardMeaning.value = card.word_meaning || '';
+    newCardTranslation.value = card.word_translation || '';
 }
 
 function deleteCard(cardId) {
-    cards = cards.filter(card => card.id !== cardId);
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
-    if (currentIndex >= languageCards.length) {
-        currentIndex = Math.max(0, languageCards.length - 1);
-    }
-    renderCardList();
-    renderMain();
+    
+    fetch(`http://localhost:3000/api/cards/${cardId}`, {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Erro ao deletar no servidor');
+        
+       
+        alert('Card excluído com sucesso!');
+        loadCardsFromDatabase(); 
+    })
+    .catch(err => console.error('Erro ao deletar card:', err));
 }
 
 function closeCardList() {
     cardListModal.classList.add('hidden');
 }
 
+function loadCardsFromDatabase(){
+    if(!currentUser) return; 
+
+    fetch(`http://localhost:3000/api/cards/${currentUser.id}`)
+    .then(response => response.json())
+    .then(data => {
+        cards = data;
+
+        const cardListElement = document.getElementById('card-list');
+        if (cardListElement) cardListElement.innerHTML = '';
+
+        if (data.length === 0) {
+          if (cardListElement) cardListElement.innerHTML = '<p class="card-list-item">Nenhum card salvo ainda.</p>';
+        } else {
+
+        data.forEach(card => {
+            const item = document.createElement('div');
+            item.className = 'card-list-item';
+            
+            // Bloco de texto do card
+            const textBlock = document.createElement('div');
+            textBlock.innerHTML = `
+                <span><strong>${card.word}</strong></span>
+                <span>${card.word_meaning}</span>
+                <span>${card.word_translation}</span>
+            `;
+
+            textBlock.style.cursor = 'pointer';
+            textBlock.onclick = () => {
+                const languageCards = cards.filter(c => c.language_id === currentLanguageId);
+                currentIndex = languageCards.findIndex(c => c.id === card.id);
+                renderMain();
+                closeCardList();
+            };
+
+            const actions = document.createElement('div');
+            actions.className = 'card-item-actions';
+
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.className = 'small-btn edit-btn';
+            editButton.textContent = 'Editar';
+            editButton.onclick = (e) => {
+                e.stopPropagation();
+                editCard(card.id);
+            };
+
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'small-btn delete-btn';
+            deleteButton.textContent = 'Excluir';
+            deleteButton.onclick = (e) => {
+                e.stopPropagation();
+                if (window.confirm('Deseja realmente excluir este card?')) {
+                    deleteCard(card.id);
+                }
+            };
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+            item.appendChild(textBlock);
+            item.appendChild(actions);
+
+            if (cardListElement) cardListElement.appendChild(item);
+        });
+    }
+        renderMain();
+    })
+    .catch(err => console.error('Erro ao carregar cards:', err));
+}
+
+function renderMain() {
+    
+    if (languages.length === 0 || !currentLanguageId) return;
+
+    const language = languages.find(lang => lang.id === currentLanguageId);
+    if (!language) return;
+
+    currentLanguageLabel.textContent = language.name;
+    
+    const languageCards = cards.filter(card => card.language_id === currentLanguageId);
+    isFlipped = false;
+    flashcard.classList.remove('flipped');
+
+    if (languageCards.length === 0) {
+        cardWord.textContent = 'Nenhum card ainda';
+        cardMeaning.textContent = 'Adicione um novo item.';
+        cardTranslation.textContent = '';
+        return;
+    }
+    if (currentIndex >= languageCards.length) {
+        currentIndex = 0;
+    }
+    
+    const card = languageCards[currentIndex];
+    cardWord.textContent = card.word;
+    cardMeaning.textContent = card.word_meaning || 'Sem significado cadastrado';
+    cardTranslation.textContent = card.word_translation;
+}
+/*
 function renderCardList() {
     cardList.innerHTML = '';
     const languageCards = cards.filter(card => card.languageId === currentLanguageId);
@@ -593,7 +860,7 @@ function renderCardList() {
         item.appendChild(actions);
         cardList.appendChild(item);
     });
-}
+}*/
 
 function openAddCard(cardId = null) {
     editingCardId = cardId;
@@ -604,8 +871,8 @@ function openAddCard(cardId = null) {
             addCardTitle.textContent = 'Editar card';
             btnSaveCard.textContent = 'Salvar alterações';
             newCardWord.value = card.word;
-            newCardMeaning.value = card.meaning || '';
-            newCardTranslation.value = card.translation;
+            newCardMeaning.value = card.word_meaning || '';
+            newCardTranslation.value = card.word_translation;
         }
     } else {
         addCardTitle.textContent = 'Adicionar card';
@@ -621,6 +888,59 @@ function closeAddCard() {
     addCardModal.classList.add('hidden');
 }
 
+function saveCard() {
+    addCardError.textContent = '';
+    const word = newCardWord.value.trim();
+    const meaning = newCardMeaning.value.trim();
+    const translation = newCardTranslation.value.trim();
+    
+    if (!word || !meaning || !translation) {
+        addCardError.textContent = 'Preencha palavra, significado e tradução.';
+        return;
+    }
+    
+    const cardData = {
+        user_id: currentUser.id,
+        language_id: currentLanguageId,
+        word: word,
+        word_meaning: meaning, 
+        word_translation: translation
+    };
+
+    
+    const url = editingCardId ? `http://localhost:3000/api/cards/${editingCardId}` : 'http://localhost:3000/api/cards';
+    const method = editingCardId ? 'PUT' : 'POST';
+
+    fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cardData) 
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Erro ao guardar no servidor');
+        return response.json();
+    })
+    .then(data => {
+    
+        editingCardId = null;
+        addCardTitle.textContent = 'Adicionar card';
+        btnSaveCard.textContent = 'Salvar';
+        newCardWord.value = '';
+        newCardMeaning.value = '';
+        newCardTranslation.value = '';
+        closeAddCard();
+        
+
+        loadCardsFromDatabase();
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        addCardError.textContent = 'Erro ao comunicar com a base de dados.';
+    });
+}
+    
+
+/*
 function saveCard() {
     addCardError.textContent = '';
     const word = newCardWord.value.trim();
@@ -652,6 +972,6 @@ function saveCard() {
     closeAddCard();
     renderMain();
     renderCardList();
-}
+}*/
 
 showView('login');

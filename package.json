@@ -1,0 +1,27 @@
+{
+  "name": "mobile-app",
+  "version": "1.0.0",
+  "description": "O aplicativo mobile tem como objetivo auxiliar o usuário no aumento de vocabulário por meio de flashcards. O usuário poderá criar um perfil e organizar seus estudos em seções ou categorias por idioma, como inglês, japonês, espanhol, entre outros.",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wvgdev/mobile-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/wvgdev/mobile-app/issues"
+  },
+  "homepage": "https://github.com/wvgdev/mobile-app#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mysql2": "^3.22.3"
+  }
+}

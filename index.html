@@ -22,7 +22,10 @@
 
             <input id="login-identifier" type="text" placeholder="E-mail ou Apelido" />
             <input id="login-password" type="password" placeholder="Senha" />
-            <p id="login-error" class="message error"></p>
+            <div class="login-row">
+                <p id="login-error" class="message error"></p>
+                <span id="btn-forgot" class="forgot-link" role="button" tabindex="0">Esqueci a senha?</span>
+            </div>
 
             <button id="btn-login" class="primary-btn full-btn">Entrar</button>
             <button id="btn-show-register" class="secondary-btn full-btn">Criar conta</button>
@@ -57,6 +60,7 @@
                     <div class="app-title">Ablang</div>
                 </div>
                 <button id="btn-avatar" class="avatar-btn" aria-label="Perfil">
+                    <img src="img/perfil.jpeg" alt="Avatar" class="avatar-image" />
                     <span class="avatar" id="avatar-initials">AB</span>
                 </button>
             </header>
@@ -133,6 +137,43 @@
                 <button id="btn-save-password" class="primary-btn full-btn">Salvar nova senha</button>
             </div>
             <button id="btn-logout" class="text-btn full-btn">Sair</button>
+        </div>
+    </div>
+
+    <div id="language-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Gerenciar idiomas</h2>
+                <button id="btn-close-language" class="close-btn">×</button>
+            </div>
+            <div id="language-list" class="card-list"></div>
+
+            <div style="margin-top:1rem; display:grid; gap:0.6rem;">
+                <input id="lang-new-name" type="text" placeholder="Nome do idioma (ex: Inglês)" />
+                <input id="lang-new-acronym" type="text" placeholder="Sigla (ex: EN)" />
+                <p id="lang-error" class="message error"></p>
+                <button id="btn-lang-add" class="primary-btn full-btn">Adicionar idioma</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgot-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Esqueci a senha</h2>
+                <button id="btn-close-forgot" class="close-btn">×</button>
+            </div>
+            <div id="forgot-step-email">
+                <input id="forgot-email" type="email" placeholder="Informe seu e-mail" />
+                <p id="forgot-error" class="message error"></p>
+                <button id="btn-forgot-send" class="primary-btn full-btn">Verificar e-mail</button>
+            </div>
+            <div id="forgot-step-reset" class="hidden">
+                <input id="forgot-new-password" type="password" placeholder="Nova senha (6 a 12 caracteres)" />
+                <input id="forgot-confirm-password" type="password" placeholder="Repetir nova senha" />
+                <p id="forgot-reset-error" class="message error"></p>
+                <button id="btn-forgot-reset" class="primary-btn full-btn">Redefinir senha</button>
+            </div>
         </div>
     </div>
 

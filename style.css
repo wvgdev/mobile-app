@@ -1,6 +1,8 @@
-﻿:root {
-    --bg-start: #a5d9ff;
-    --bg-end: #cae7fc;
+﻿@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg-start: #c7f0d0;
+    --bg-end: #daf7de;
     --surface: #ffffff;
     --surface-soft: #f7fbff;
     --text-color: #000000;
@@ -17,7 +19,7 @@
 
 body {
     min-height: 100vh;
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: 'Roboto', sans-serif;
     background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
     display: flex;
     align-items: center;
@@ -51,6 +53,21 @@ body {
     gap: 1rem;
 }
 
+#login-view .screen-card,
+#register-view .screen-card {
+    gap: 0.5rem;
+}
+
+#login-view .screen-card input,
+#register-view .screen-card input {
+    margin-bottom: 0.4rem;
+}
+
+#login-view .screen-card .full-btn,
+#register-view .screen-card .full-btn {
+    margin-bottom: 0.4rem;
+}
+
 .brand {
     display: flex;
     align-items: center;
@@ -82,6 +99,12 @@ body {
     margin: 0;
 }
 
+.brand h1,
+.app-title {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 800;
+}
+
 .subtitle {
     color: var(--muted);
     margin-top: 0.3rem;
@@ -96,6 +119,7 @@ input {
     font-size: 1rem;
     color: var(--text-color);
     outline: none;
+    margin-bottom: 0.75rem;
 }
 
 input:focus {
@@ -113,11 +137,13 @@ input:focus {
 .random-btn,
 .close-btn {
     cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
 }
 
 .full-btn {
     width: 100%;
-    margin-bottom: 2px;
+    margin-bottom: 0.75rem;
 }
 
 .primary-btn {
@@ -127,7 +153,7 @@ input:focus {
     border-radius: 18px;
     padding: 1rem;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .secondary-btn,
@@ -189,6 +215,18 @@ input:focus {
     background: var(--accent);
     color: #fff;
     font-weight: 700;
+    cursor: pointer;
+}
+
+.avatar-btn .avatar {
+    display: none;
+}
+
+.avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .profile-details {
@@ -278,6 +316,29 @@ input:focus {
     place-items: center;
     perspective: 1200px;
     cursor: pointer;
+}
+
+body.inverted .screen-card,
+body.inverted .app-shell {
+    background: #ffffff;
+}
+
+body.inverted .card-face,
+body.inverted .card-inner {
+    background: #d6f8d8;
+}
+
+body.inverted .card-word,
+body.inverted .card-meaning,
+body.inverted .card-translation,
+body.inverted .card-hint,
+body.inverted .app-title,
+body.inverted .language-card,
+body.inverted .small-btn,
+body.inverted .primary-btn,
+body.inverted .secondary-btn,
+body.inverted .text-btn {
+    color: #000000;
 }
 
 .card-inner {
@@ -453,6 +514,89 @@ input:focus {
     color: #b43131;
 }
 
+.login-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.forgot-link {
+    color: #0050fc;
+    cursor: pointer;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-left: 0.5rem;
+    text-decoration: none;
+}
+
+.forgot-link:focus {
+    outline: none;
+    text-decoration: underline;
+}
+
+/* Hover e focus padrão para todos os botões/atalhos do app */
+button,
+.primary-btn,
+.secondary-btn,
+.full-btn,
+.text-btn,
+.icon-btn,
+.circle-action,
+.add-card-action,
+.nav-btn,
+.random-btn,
+.close-btn,
+.small-btn,
+.edit-btn,
+.delete-btn,
+.avatar-btn,
+.forgot-link {
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+button:hover,
+.primary-btn:hover,
+.secondary-btn:hover,
+.full-btn:hover,
+.text-btn:hover,
+.icon-btn:hover,
+.circle-action:hover,
+.add-card-action:hover,
+.nav-btn:hover,
+.random-btn:hover,
+.close-btn:hover,
+.small-btn:hover,
+.edit-btn:hover,
+.delete-btn:hover,
+.avatar-btn:hover,
+.forgot-link:hover {
+    color: #000000;
+    background-color: #e6f7ea; /* verde pastel */
+}
+
+button:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible,
+.full-btn:focus-visible,
+.text-btn:focus-visible,
+.icon-btn:focus-visible,
+.circle-action:focus-visible,
+.add-card-action:focus-visible,
+.nav-btn:focus-visible,
+.random-btn:focus-visible,
+.close-btn:focus-visible,
+.small-btn:focus-visible,
+.edit-btn:focus-visible,
+.delete-btn:focus-visible,
+.avatar-btn:focus-visible,
+.forgot-link:focus-visible {
+    outline: 2px solid rgba(0, 0, 0, 0.15);
+    outline-offset: 3px;
+}
+
 @media (max-width: 380px) {
     .view,
     .modal-content,
@@ -468,6 +612,10 @@ input:focus {
 
     .add-card-action {
         grid-column: span 2;
+    }
+
+    .login-row {
+        gap: 0.5rem;
     }
 }
 

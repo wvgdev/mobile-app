@@ -292,7 +292,7 @@ function deleteLanguage(langId) {
 }
 
 function loadLanguagesFromDatabase() {
-    fetch('http://localhost:3000/api/languages')
+    return fetch('http://localhost:3000/api/languages')
     .then(response => response.json())
     .then(data => {
         languages = data; 
@@ -488,6 +488,8 @@ function login(){
         return;
     }
 
+    const originalBtnText = btnLogin.textContent;
+    btnLogin.textContent = 'Entrando...';
     
     fetch('http://localhost:3000/api/login', {
         method: 'POST',
@@ -504,18 +506,26 @@ function login(){
         return response.json();
     })
     .then(data => {
-     
         currentUser = data.user;
+        btnLogin.textContent = "Mostrando cards";
+
+        Promise.all([loadLanguagesFromDatabase(), loadCardsFromDatabase()]).then(() => {
+
         loginIdentifier.value = '';
         loginPassword.value = '';
-        showView('main');
+        btnLogin.textContent = originalBtnText;
 
-        loadLanguagesFromDatabase();
-        loadCardsFromDatabase();
-    })
+        showView('main');
+        renderMain();
+
+        //loadLanguagesFromDatabase();
+        //loadCardsFromDatabase();
+    });
+})
     .catch(error => {
         console.error('Erro no login:', error);
         loginError.textContent = error.message || 'Erro ao conectar com o servidor.';
+        btnLogin.textContent = 'Entrar';
     });
 
 }
@@ -618,9 +628,11 @@ function register() {
 }
 
 function renderMain() {
-    const language = languages.find(lang => lang.id === currentLanguageId);
+    if (languages.length === 0 || !currentLanguageId) return;
+
+    const language = languages.find(lang => lang.id == currentLanguageId);
     currentLanguageLabel.textContent = language.name;
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
+    const languageCards = cards.filter(card => card.languageId == currentLanguageId);
     isFlipped = false;
     flashcard.classList.remove('flipped');
 
@@ -715,7 +727,7 @@ function closeCardList() {
 function loadCardsFromDatabase(){
     if(!currentUser) return; 
 
-    fetch(`http://localhost:3000/api/cards/${currentUser.id}`)
+   return fetch(`http://localhost:3000/api/cards/${currentUser.id}`)
     .then(response => response.json())
     .then(data => {
         cards = data;

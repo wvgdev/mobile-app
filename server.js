@@ -31,30 +31,43 @@ app.post('/api/login', (req, res) => {
     });
 });
 
+
 app.post('/api/usuarios', (req, res) => {
     const {name, email, nickname, password} = req.body;
-    const userQuery = 'INSERT INTO users (name, email, nickname, password) VALUES (?, ?, ?, ?)';
 
-    db.query(userQuery, [name, email, nickname, password], (err, result) => {
-        if(err){
-            console.error('Erro ao salvar usuário no banco: ', err);
-            return res.status(500).json({error: 'Erro ao realizar o cadastro.'}); 
+    const checkQuery = 'SELECT id FROM users WHERE email = ? OR nickname = ?';
+    
+    db.query(checkQuery, [email, nickname], (err, results) => {
+        if (err) {
+            console.error('Erro ao verificar usuário: ', err);
+            return res.status(500).json({error: 'Erro ao verificar os dados.'});
         }
 
+        if (results.length > 0) {
+            return res.status(400).json({error: 'Este e-mail ou apelido já está em uso.'});
+        }
 
-        const newUserId = result.insertId;
-        const defaultCardQuery = 'INSERT INTO cards (user_id, language_id, word, word_meaning, word_translation) VALUES (?, 1, "Hello", "Saudação em inglês", "Olá")';
+        const userQuery = 'INSERT INTO users (name, email, nickname, password) VALUES (?, ?, ?, ?)';
 
-        db.query(defaultCardQuery, [newUserId], (cardErr, cardResult) => {
-            if (cardErr) {
-                console.error('Erro ao criar o card padrão para o usuário:', cardErr);
-                return res.status(500).json({error: 'Usuário cadastrado, mas houve um erro ao gerar o card padrão.'});
+        db.query(userQuery, [name, email, nickname, password], (err, result) => {
+            if(err){
+                console.error('Erro ao salvar usuário no banco: ', err);
+                return res.status(500).json({error: 'Erro ao realizar o cadastro.'}); 
             }
-  
-            res.status(201).json({message: 'Usuário cadastrado e card de boas-vindas criado com sucesso!'});
+
+            const newUserId = result.insertId;
+            const defaultCardQuery = 'INSERT INTO cards (user_id, language_id, word, word_meaning, word_translation) VALUES (?, 1, "Hello", "Saudação em inglês", "Olá")';
+
+           /* db.query(defaultCardQuery, [newUserId], (cardErr, cardResult) => {
+                if (cardErr) {
+                    console.error('Erro ao criar o card padrão para o usuário:', cardErr);
+                    return res.status(500).json({error: 'Usuário cadastrado, mas sem o card padrão.'});
+                }*/
+                res.status(201).json({message: 'Usuário cadastrado com sucesso!'});
+            });
         });
     });
-});
+//});
 
 
 app.get('/api/cards/:user_id', (req, res) => {
@@ -143,6 +156,24 @@ app.put('/api/languages/:id', (req, res) => {
         res.json({ message: 'Idioma atualizado com sucesso na AWS!' });
     });
 });
+
+
+app.post('/api/verificar-email', (req, res) => {
+    db.query('SELECT id FROM users WHERE email = ?', [req.body.email], (err, results) => {
+        if (err || results.length === 0) return res.status(404).json({ error: 'E-mail não encontrado' });
+        res.json({ id: results[0].id });
+    });
+});
+
+
+app.put('/api/usuarios/:id/senha', (req, res) => {
+    db.query('UPDATE users SET password = ? WHERE id = ?', [req.body.newPassword, req.params.id], (err, result) => {
+        if (err) return res.status(500).json({ error: 'Erro ao atualizar' });
+        res.json({ message: 'Senha atualizada!' });
+    });
+});
+
+
 
 const PORT = 3000; 
 app.listen(PORT, () => console.log(`Servidor rodando na porta ${PORT}`));

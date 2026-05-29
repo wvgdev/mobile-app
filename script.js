@@ -9,17 +9,9 @@
     }
 ];
 
-/*
-let languages = [
-    { id: 1, name: 'Inglês', acronym: 'EN' }
-];*/
-
 let languages = []; 
 let cards = [];
-/*
-let cards = [
-    { id: 'card_1', languageId: 1, word: 'Hello', meaning: 'Saudação em inglês', translation: 'Olá' }
-];*/
+
 
 let currentUser = null;
 let currentLanguageId = null;
@@ -128,8 +120,6 @@ function showView(viewName) {
     views[viewName].classList.add('active');
     if (viewName === 'main') {
         updateAvatarInitials();
-        //renderMain();
-       // renderCardList();
     }
 }
 
@@ -168,63 +158,12 @@ function openLanguageManager() {
     langNewName.value = '';
     langNewAcronym.value = '';
     loadLanguagesFromDatabase();
-    // renderLanguageList();
     languageModal.classList.remove('hidden');
 }
 
 function closeLanguageManager() {
     languageModal.classList.add('hidden');
 }
-/*
-function renderLanguageList() {
-    languageListEl.innerHTML = '';
-    if (!languages.length) {
-        languageListEl.innerHTML = '<p class="card-list-item">Nenhum idioma cadastrado.</p>';
-        return;
-    }
-    languages.forEach(lang => {
-        const item = document.createElement('div');
-        item.className = 'card-list-item';
-
-        const textBlock = document.createElement('div');
-        textBlock.innerHTML = `<strong>${lang.name}</strong> <span style="color:var(--muted);">${lang.acronym}</span>`;
-        textBlock.style.cursor = 'pointer';
-        textBlock.addEventListener('click', () => {
-            currentLanguageId = lang.id;
-            renderMain();
-            closeLanguageManager();
-        });
-
-        const actions = document.createElement('div');
-        actions.className = 'card-item-actions';
-
-        const editButton = document.createElement('button');
-        editButton.type = 'button';
-        editButton.className = 'small-btn edit-btn';
-        editButton.textContent = 'Editar';
-        editButton.addEventListener('click', event => {
-            event.stopPropagation();
-            startEditLanguage(lang.id);
-        });
-
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'button';
-        deleteButton.className = 'small-btn delete-btn';
-        deleteButton.textContent = 'Excluir';
-        deleteButton.addEventListener('click', event => {
-            event.stopPropagation();
-            if (window.confirm('Deseja realmente excluir este idioma?')) {
-                deleteLanguage(lang.id);
-            }
-        });
-
-        actions.appendChild(editButton);
-        actions.appendChild(deleteButton);
-        item.appendChild(textBlock);
-        item.appendChild(actions);
-        languageListEl.appendChild(item);
-    });
-}*/
 
 let _editingLangId = null;
 function startEditLanguage(langId) {
@@ -255,11 +194,11 @@ function addLanguage() {
         body: JSON.stringify({ name, acronym })
     })
     .then(res => {
-        if (!res.ok) throw new Error('Erro ao salvar no servidor');
+        if (!res.ok) throw new Error('Erro ao salvar');
         return res.json();
     })
     .then(data => {
-        alert(_editingLangId ? 'Idioma atualizado com sucesso!' : 'Novo idioma salvo na AWS!');
+        alert(_editingLangId ? 'Idioma atualizado com sucesso!' : 'Novo idioma salvo!');
         
         _editingLangId = null;
         langNewName.value = '';
@@ -269,7 +208,7 @@ function addLanguage() {
     })
     .catch(err => {
         console.error(err);
-        langError.textContent = 'Erro ao conectar ao banco de dados.';
+        langError.textContent = 'Erro de conexão.';
     });
 }
 
@@ -278,7 +217,7 @@ function deleteLanguage(langId) {
         method: 'DELETE'
     })
     .then(response => {
-        if (!response.ok) throw new Error('Erro ao deletar no servidor');
+        if (!response.ok) throw new Error('Erro ao deletar');
         
         alert('Idioma excluído com sucesso!');
         
@@ -369,60 +308,49 @@ let _forgotUserId = null;
 function verifyForgotEmail() {
     const email = document.getElementById('forgot-email').value.trim();
     const forgotError = document.getElementById('forgot-error');
-    const forgotStepEmail = document.getElementById('forgot-step-email');
-    const forgotStepReset = document.getElementById('forgot-step-reset');
-    const forgotResetError = document.getElementById('forgot-reset-error');
-
     forgotError.textContent = '';
-    forgotResetError.textContent = '';
-    if (!email) {
-        forgotError.textContent = 'Informe o e-mail.';
-        return;
-    }
-    if (!email.includes('@')) {
-        forgotError.textContent = 'E-mail inválido.';
-        return;
-    }
 
-    const user = users.find(u => u.email === email);
-    if (!user) {
-        forgotError.textContent = 'E-mail não cadastrado.';
-        return;
-    }
+    fetch('http://localhost:3000/api/verificar-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+    })
 
-    // E-mail existe: mostrar formulário para redefinir senha
-    _forgotUserId = user.id;
-    forgotStepEmail.classList.add('hidden');
-    forgotStepReset.classList.remove('hidden');
+    .then(res => {
+    if (!res.ok) {
+        return res.json().then(err => { throw new Error(err.error) });
+    }
+    return res.json();
+    })
+
+    .then(data => {
+        _forgotUserId = data.id; 
+        document.getElementById('forgot-step-email').classList.add('hidden');
+        document.getElementById('forgot-step-reset').classList.remove('hidden');
+    })
+    
+    .catch(err => forgotError.textContent = err.message);
 }
 
 function resetForgotPassword() {
     const newPassword = document.getElementById('forgot-new-password').value;
     const confirm = document.getElementById('forgot-confirm-password').value;
-    const forgotResetError = document.getElementById('forgot-reset-error');
 
-    forgotResetError.textContent = '';
-    if (!newPassword || !confirm) {
-        forgotResetError.textContent = 'Preencha todos os campos.';
+    if (newPassword !== confirm || newPassword.length < 6) {
+        document.getElementById('forgot-reset-error').textContent = 'Senhas curtas ou não coincidem.';
         return;
     }
-    if (newPassword.length < 6 || newPassword.length > 12) {
-        forgotResetError.textContent = 'Senha deve ter entre 6 e 12 caracteres.';
-        return;
-    }
-    if (newPassword !== confirm) {
-        forgotResetError.textContent = 'As senhas não coincidem.';
-        return;
-    }
-    const user = users.find(u => u.id === _forgotUserId);
-    if (!user) {
-        forgotResetError.textContent = 'Erro interno. Tente novamente.';
-        return;
-    }
-    user.password = newPassword;
-    alert('Senha redefinida com sucesso! Agora faça login.');
-    _forgotUserId = null;
-    closeForgotModal();
+
+    fetch(`http://localhost:3000/api/usuarios/${_forgotUserId}/senha`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword })
+    })
+    .then(() => {
+        alert('Senha redefinida!');
+        _forgotUserId = null;
+        closeForgotModal();
+    });
 }
 
 function togglePasswordSection() {
@@ -431,35 +359,24 @@ function togglePasswordSection() {
 }
 
 function saveNewPassword() {
-    profileError.textContent = '';
     const currentPassword = profileCurrentPassword.value;
     const newPassword = profileNewPassword.value;
-    const confirmPassword = profileConfirmPassword.value;
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-        profileError.textContent = 'Preencha todos os campos de senha.';
-        return;
-    }
     if (currentPassword !== currentUser.password) {
-        profileError.textContent = 'Senha atual incorreta.';
-        return;
-    }
-    if (newPassword.length < 6 || newPassword.length > 12) {
-        profileError.textContent = 'Senha deve ter entre 6 e 12 caracteres.';
-        return;
-    }
-    if (newPassword !== confirmPassword) {
-        profileError.textContent = 'As senhas não coincidem.';
+        profileError.textContent = 'Senha incorreta. Tente novamente.';
         return;
     }
 
-    currentUser.password = newPassword;
-    profileError.textContent = '';
-    alert('Senha alterada com sucesso!');
-    profileCurrentPassword.value = '';
-    profileNewPassword.value = '';
-    profileConfirmPassword.value = '';
-    passwordSection.classList.add('hidden');
+    fetch(`http://localhost:3000/api/usuarios/${currentUser.id}/senha`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword })
+    })
+    .then(() => {
+        currentUser.password = newPassword; 
+        alert('Senha alterada!');
+        passwordSection.classList.add('hidden');
+    });
 }
 
 function logout() {
@@ -507,7 +424,7 @@ function login(){
     })
     .then(data => {
         currentUser = data.user;
-        btnLogin.textContent = "Mostrando cards";
+        //btnLogin.textContent = "Mostrando cards";
 
         Promise.all([loadLanguagesFromDatabase(), loadCardsFromDatabase()]).then(() => {
 
@@ -518,8 +435,6 @@ function login(){
         showView('main');
         renderMain();
 
-        //loadLanguagesFromDatabase();
-        //loadCardsFromDatabase();
     });
 })
     .catch(error => {
@@ -530,29 +445,6 @@ function login(){
 
 }
 
-
-/*
-function login() {
-    loginError.textContent = '';
-    const identifier = loginIdentifier.value.trim();
-    const password = loginPassword.value;
-
-    if (!identifier || !password) {
-        loginError.textContent = 'Preencha usuário e senha.';
-        return;
-    }
-
-    const user = users.find(u => u.email === identifier || u.nickname === identifier);
-    if (!user || user.password !== password) {
-        loginError.textContent = 'Usuário ou senha incorretos.';
-        return;
-    }
-
-    currentUser = user;
-    loginIdentifier.value = '';
-    loginPassword.value = '';
-    showView('main');
-}*/
 
 function register() {
     registerError.textContent = '';
@@ -578,10 +470,7 @@ function register() {
         registerError.textContent = 'As senhas não coincidem.';
         return;
     }
-    if (users.some(u => u.email === email || u.nickname === nickname)) {
-        registerError.textContent = 'E-mail ou apelido já em uso.';
-        return;
-    }
+
 
     fetch('http://localhost:3000/api/usuarios', {
         method: 'POST',
@@ -591,42 +480,29 @@ function register() {
         body: JSON.stringify({ name, email, nickname, password })
     })
     .then(response => {
-        if (!response.ok) throw new Error('Erro no servidor');
+        if (!response.ok) {
+            return response.json().then(err => { throw new Error(err.error) });
+        }
         return response.json();
     })
     .then(data => {
-        alert('Cadastro concluído! Realize o Login!');
         registerName.value = '';
         registerEmail.value = '';
         registerNickname.value = '';
         registerPassword.value = '';
         registerConfirm.value = '';
         showView('login');
+        
+        loginError.style.color = '#28a745';
+        loginError.textContent = 'Cadastro concluído com sucesso! Faça seu login.';
     })
     .catch(error => {
         console.error('Erro:', error);
-        registerError.textContent = 'Erro de conexão.';
+        registerError.style.color = 'var(--danger-color)';
+        registerError.textContent = error.message || 'Erro de conexão com o servidor.';
     });
-
-
-    /*users.push({
-        id: 'user_' + Date.now(),
-        email,
-        nickname,
-        name,
-        password,
-        keyword: ''
-    });*/
-
-    alert('Cadastro concluído com sucesso! Agora faça login.');
-    registerName.value = '';
-    registerEmail.value = '';
-    registerNickname.value = '';
-    registerPassword.value = '';
-    registerConfirm.value = '';
-    showView('login');
 }
-
+/*
 function renderMain() {
     if (languages.length === 0 || !currentLanguageId) return;
 
@@ -649,7 +525,7 @@ function renderMain() {
     cardWord.textContent = card.word;
     cardMeaning.textContent = card.meaning || 'Sem significado cadastrado';
     cardTranslation.textContent = card.translation;
-}
+}*/
 
 function toggleFlip() {
     const languageCards = cards.filter(card => card.language_id === currentLanguageId);
@@ -664,7 +540,7 @@ function switchLanguage() {
     currentLanguageId = languages[(index + 1) % languages.length].id;
     currentIndex = 0;
     renderMain();
- //   renderCardList();
+
 }
 
 function showPreviousCard() {
@@ -712,8 +588,10 @@ function deleteCard(cardId) {
     })
     .then(response => {
         if (!response.ok) throw new Error('Erro ao deletar no servidor');
-        
+        return response.json();
        
+    })    
+        .then(data => {
         alert('Card excluído com sucesso!');
         loadCardsFromDatabase(); 
     })
@@ -743,7 +621,7 @@ function loadCardsFromDatabase(){
             const item = document.createElement('div');
             item.className = 'card-list-item';
             
-            // Bloco de texto do card
+           
             const textBlock = document.createElement('div');
             textBlock.innerHTML = `
                 <span><strong>${card.word}</strong></span>
@@ -823,56 +701,6 @@ function renderMain() {
     cardMeaning.textContent = card.word_meaning || 'Sem significado cadastrado';
     cardTranslation.textContent = card.word_translation;
 }
-/*
-function renderCardList() {
-    cardList.innerHTML = '';
-    const languageCards = cards.filter(card => card.languageId === currentLanguageId);
-    if (languageCards.length === 0) {
-        cardList.innerHTML = '<p class="card-list-item">Nenhum card neste idioma.</p>';
-        return;
-    }
-    languageCards.forEach(card => {
-        const item = document.createElement('div');
-        item.className = 'card-list-item';
-
-        const textBlock = document.createElement('div');
-        textBlock.innerHTML = `<span><strong>${card.word}</strong></span><span>${card.translation}</span>`;
-        textBlock.addEventListener('click', () => {
-            currentIndex = languageCards.indexOf(card);
-            renderMain();
-            closeCardList();
-        });
-
-        const actions = document.createElement('div');
-        actions.className = 'card-item-actions';
-
-        const editButton = document.createElement('button');
-        editButton.type = 'button';
-        editButton.className = 'small-btn edit-btn';
-        editButton.textContent = 'Editar';
-        editButton.addEventListener('click', event => {
-            event.stopPropagation();
-            editCard(card.id);
-        });
-
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'button';
-        deleteButton.className = 'small-btn delete-btn';
-        deleteButton.textContent = 'Excluir';
-        deleteButton.addEventListener('click', event => {
-            event.stopPropagation();
-            if (window.confirm('Deseja realmente excluir este card?')) {
-                deleteCard(card.id);
-            }
-        });
-
-        actions.appendChild(editButton);
-        actions.appendChild(deleteButton);
-        item.appendChild(textBlock);
-        item.appendChild(actions);
-        cardList.appendChild(item);
-    });
-}*/
 
 function openAddCard(cardId = null) {
     editingCardId = cardId;
@@ -907,7 +735,7 @@ function saveCard() {
     const translation = newCardTranslation.value.trim();
     
     if (!word || !meaning || !translation) {
-        addCardError.textContent = 'Preencha palavra, significado e tradução.';
+        addCardError.textContent = 'Preencha os campos.';
         return;
     }
     
@@ -951,39 +779,5 @@ function saveCard() {
     });
 }
     
-
-/*
-function saveCard() {
-    addCardError.textContent = '';
-    const word = newCardWord.value.trim();
-    const meaning = newCardMeaning.value.trim();
-    const translation = newCardTranslation.value.trim();
-    if (!word || !meaning || !translation) {
-        addCardError.textContent = 'Preencha palavra, significado e tradução.';
-        return;
-    }
-    if (editingCardId) {
-        const card = cards.find(item => item.id === editingCardId);
-        if (card) {
-            card.word = word;
-            card.meaning = meaning;
-            card.translation = translation;
-        }
-    } else {
-        cards.push({
-            id: 'card_' + Date.now(),
-            languageId: currentLanguageId,
-            word,
-            meaning,
-            translation
-        });
-    }
-    editingCardId = null;
-    addCardTitle.textContent = 'Adicionar card';
-    btnSaveCard.textContent = 'Salvar';
-    closeAddCard();
-    renderMain();
-    renderCardList();
-}*/
 
 showView('login');

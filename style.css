@@ -72,6 +72,7 @@ body {
     display: flex;
     align-items: center;
     gap: 1rem;
+    margin-bottom: 15px;
 }
 
 .brand-logo {
@@ -79,6 +80,28 @@ body {
     height: 80px;
     object-fit: contain;
     border-radius: 12px;
+}
+
+.brand-center {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 0.4rem 0;
+}
+
+.brand-center h1,
+.brand-center h2 {
+    margin: 0;
+}
+
+.brand-logo-small {
+    width: 56px;
+    height: 56px;
+}
+
+.modal-header .brand {
+    justify-content: flex-start;
 }
 
 .brand-icon {

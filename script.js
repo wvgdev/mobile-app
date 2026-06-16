@@ -185,7 +185,7 @@ function addLanguage() {
         return;
     }
 
-    const url = _editingLangId ? `http://localhost:3000/api/languages/${_editingLangId}` : 'http://localhost:3000/api/languages';
+    const url = _editingLangId ? `/api/languages/${_editingLangId}` : '/api/languages';
     const method = _editingLangId ? 'PUT' : 'POST';
 
     fetch(url, {
@@ -213,7 +213,7 @@ function addLanguage() {
 }
 
 function deleteLanguage(langId) {
-    fetch(`http://localhost:3000/api/languages/${langId}`, {
+    fetch(`/api/languages/${langId}`, {
         method: 'DELETE'
     })
     .then(response => {
@@ -231,7 +231,7 @@ function deleteLanguage(langId) {
 }
 
 function loadLanguagesFromDatabase() {
-    return fetch('http://localhost:3000/api/languages')
+    return fetch('/api/languages')
     .then(response => response.json())
     .then(data => {
         languages = data; 
@@ -310,7 +310,7 @@ function verifyForgotEmail() {
     const forgotError = document.getElementById('forgot-error');
     forgotError.textContent = '';
 
-    fetch('http://localhost:3000/api/verificar-email', {
+    fetch('/api/verificar-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
@@ -341,7 +341,7 @@ function resetForgotPassword() {
         return;
     }
 
-    fetch(`http://localhost:3000/api/usuarios/${_forgotUserId}/senha`, {
+    fetch(`/api/usuarios/${_forgotUserId}/senha`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ newPassword })
@@ -367,7 +367,7 @@ function saveNewPassword() {
         return;
     }
 
-    fetch(`http://localhost:3000/api/usuarios/${currentUser.id}/senha`, {
+    fetch(`/api/usuarios/${currentUser.id}/senha`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ newPassword })
@@ -408,7 +408,7 @@ function login(){
     const originalBtnText = btnLogin.textContent;
     btnLogin.textContent = 'Entrando...';
     
-    fetch('http://localhost:3000/api/login', {
+    fetch('/api/login', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -472,7 +472,7 @@ function register() {
     }
 
 
-    fetch('http://localhost:3000/api/usuarios', {
+    fetch('/api/usuarios', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -583,7 +583,7 @@ function editCard(cardId) {
 
 function deleteCard(cardId) {
     
-    fetch(`http://localhost:3000/api/cards/${cardId}`, {
+    fetch(`/api/cards/${cardId}`, {
         method: 'DELETE'
     })
     .then(response => {
@@ -605,7 +605,7 @@ function closeCardList() {
 function loadCardsFromDatabase(){
     if(!currentUser) return; 
 
-   return fetch(`http://localhost:3000/api/cards/${currentUser.id}`)
+   return fetch(`/api/cards/${currentUser.id}`)
     .then(response => response.json())
     .then(data => {
         cards = data;
@@ -748,7 +748,7 @@ function saveCard() {
     };
 
     
-    const url = editingCardId ? `http://localhost:3000/api/cards/${editingCardId}` : 'http://localhost:3000/api/cards';
+    const url = editingCardId ? `/api/cards/${editingCardId}` : '/api/cards';
     const method = editingCardId ? 'PUT' : 'POST';
 
     fetch(url, {
